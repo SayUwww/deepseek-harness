@@ -71,6 +71,7 @@ includes('web manifest name is SayUx', 'apps/web/public/manifest.webmanifest', '
 includes('web shell default title is SayUx', 'apps/web/index.html', '<title>SayUx</title>')
 includes('desktop packaging product name is SayUx', 'apps/desktop/scripts/desktop-build-paths.mjs', "DESKTOP_PRODUCT_NAME = 'SayUx'")
 includes('desktop package artifacts use sayux-', 'apps/desktop/scripts/electron-builder-config.mjs', 'DESKTOP_ARTIFACT_NAME')
+includes('desktop executable publisher metadata is SayUx', 'apps/desktop/package.json', '"name": "SayUx"')
 
 const compatibility = [
   ['root package name', 'package.json', '"name": "@deepseek-ai/dsh-root"'],
