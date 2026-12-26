@@ -117,6 +117,10 @@ export function createElectronBuilderConfig(
     appId,
     protocols: [{ name: DESKTOP_PRODUCT_NAME, schemes: ['dsh'] }],
     extraMetadata: {
+      // Keep the installed app's Electron user-data directory separate from an
+      // upstream DeepSeek Harness installation that may still be running.
+      name: 'sayux-desktop',
+      productName: DESKTOP_PRODUCT_NAME,
       dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),

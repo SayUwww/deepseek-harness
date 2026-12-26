@@ -72,6 +72,7 @@ includes('web shell default title is SayUx', 'apps/web/index.html', '<title>SayU
 includes('desktop packaging product name is SayUx', 'apps/desktop/scripts/desktop-build-paths.mjs', "DESKTOP_PRODUCT_NAME = 'SayUx'")
 includes('desktop package artifacts use sayux-', 'apps/desktop/scripts/electron-builder-config.mjs', 'DESKTOP_ARTIFACT_NAME')
 includes('desktop executable publisher metadata is SayUx', 'apps/desktop/package.json', '"name": "SayUx"')
+includes('packaged desktop user-data identity is separate from upstream', 'apps/desktop/scripts/electron-builder-config.mjs', "name: 'sayux-desktop',\n      productName: DESKTOP_PRODUCT_NAME,")
 includes('installer extraction report uses SayUx', 'apps/desktop/installer/extract-report.h', 'L"SayUx installer: extraction failed\\r\\n"')
 includes('installer update status title uses SayUx', 'apps/desktop/installer/restart-status.h', 'SetWindowTextW(window, L"SayUx")')
 includes('uninstall report uses SayUx', 'apps/desktop/installer/uninstall-report.h', 'L"SayUx uninstall report\\r\\n"')
