@@ -14,5 +14,6 @@ export const DESKTOP_ACCOUNT_SIGN_IN_ENABLED = false
 export function desktopBrandCopy(text: string): string {
   return text
     .replaceAll('DeepSeek Harness', DESKTOP_PRODUCT_NAME)
+    .replace(/\bDSH\b/gu, DESKTOP_PRODUCT_NAME)
     .replaceAll('探索未至之境', '倾听感受思考')
 }

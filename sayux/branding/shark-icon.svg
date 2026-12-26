@@ -4,6 +4,7 @@
   <rect x="20" y="20" width="472" height="472" rx="124" fill="#1178F0"/>
   <circle cx="368" cy="145" r="118" fill="#55C7FF" opacity=".38"/>
   <circle cx="123" cy="405" r="102" fill="#0753B8" opacity=".38"/>
+  <g id="tray-glyph">
   <g transform="translate(15 9) scale(.94)">
   <path fill="#F5FCFF" d="M92 271C110 214 185 177 276 180C363 183 421 222 452 275C421 335 360 372 274 372C187 372 116 333 92 271Z"/>
   <path fill="#F5FCFF" d="M424 254C450 235 471 201 485 174C500 214 492 250 474 279C494 313 500 350 482 387C463 357 444 328 419 310Z"/>
@@ -21,6 +22,7 @@
     <circle cx="125" cy="166" r="10" opacity=".8"/>
     <circle cx="149" cy="138" r="6" opacity=".65"/>
     <circle cx="117" cy="136" r="4" opacity=".55"/>
+  </g>
   </g>
   </g>
 </svg>

@@ -23,5 +23,6 @@ export function brandCopy(text: string, title: string | undefined = process.env.
   if (title !== SAYUX_PRODUCT_NAME) return text
   return text
     .replaceAll(UPSTREAM_PRODUCT_NAME, SAYUX_PRODUCT_NAME)
+    .replace(/\bDSH\b/gu, SAYUX_PRODUCT_NAME)
     .replaceAll(UPSTREAM_ZH_TAGLINE, SAYUX_ZH_TAGLINE)
 }

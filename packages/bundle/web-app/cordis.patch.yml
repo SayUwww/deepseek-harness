@@ -571,6 +571,7 @@
     # restates the directory, or archives go to the system temporary directory.
     - id: deepseek-chat-import
       name: '@deepseek-ai/dsh-deepseek-chat-import'
+      disabled: true
       config:
         stagingDirectory: !!js dshHomePath('cache', 'deepseek-chat-import')
 

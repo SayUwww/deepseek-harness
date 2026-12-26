@@ -11,10 +11,15 @@ import type { WelcomeSaveResult, WelcomeNotice } from '../src/welcome-api.ts'
 const html = readFileSync(join(import.meta.dirname, '../renderer/welcome.html'), 'utf8')
 afterEach(cleanup)
 
-function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined)) {
+function mount(
+  language = 'zh-CN',
+  takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined),
+  signInEnabled = true,
+) {
   cleanup()
   const stopAccount = vi.fn()
   const api = {
+    signInEnabled,
     takeNotice,
     analytics: vi.fn(async (_event: string, _attributes: object) => {}),
     analyticsEnabled: async () => true,
@@ -354,4 +359,14 @@ it('reports each return to the welcome entry once, including account cancellatio
   fireEvent.click(view.button('#sign-in'))
   await act(async () => { pending.resolve({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out', attempt: null }) })
   expect(view.api.analytics.mock.calls.map(([action]) => action)).toEqual(['auth_page_click', 'auth_page_view', 'auth_page_click', 'auth_page_view'])
+})
+
+it('starts directly on API-key setup when native account sign-in is removed', () => {
+  const view = mount('zh-CN', undefined, false)
+  expect(view.document.querySelector<HTMLElement>('#key-form')!.hidden).toBe(false)
+  expect(view.document.querySelector('#sign-in')).toBeNull()
+  expect(view.document.querySelector('#api-key')!.closest('[hidden]')).not.toBeNull()
+  expect(view.document.querySelector('#back-to-login')).toBeNull()
+  expect(view.document.querySelector<HTMLElement>('#auth-page')!.hidden).toBe(true)
+  expect(view.input.disabled).toBe(false)
 })

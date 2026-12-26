@@ -18,6 +18,8 @@ describe('SayUx client copy', () => {
   it('projects the product name and Chinese headline for a SayUx build', () => {
     expect(brandCopy('DeepSeek Harness 更新', 'SayUx')).toBe('SayUx 更新')
     expect(brandCopy('探索未至之境', 'SayUx')).toBe('倾听感受思考')
+    expect(brandCopy('重启 DSH 后生效；DSH_HOME 和 dsh-doc 保持兼容', 'SayUx'))
+      .toBe('重启 SayUx 后生效；DSH_HOME 和 dsh-doc 保持兼容')
   })
 
   it('rebrands dictionary copy without rewriting values supplied by a caller', () => {
