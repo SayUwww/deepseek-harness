@@ -25,7 +25,7 @@ SayUx 是 DeepSeek Harness（DSH）的下游发行版。本目录记录与上游
 
 ### 品牌投影的启用条件
 
-Web 客户端仅在构建标题为 `SayUx` 时启用文案投影。标准 `pnpm build`、`pnpm run dev:web` 和 `official` profile 会注入该标题；显式 `local` profile 仍代表保留上游文案的本地构建，但侧栏和 Hero 仍由鱼鳍品牌包填充。上游默认值或测试在未注入标题时不受影响。
+Web 客户端仅在构建标题为 `SayUx` 时启用文案投影。标准 `pnpm build`、`pnpm run dev:web`、`official` profile 以及未签名打包使用的 `local` profile 都会注入该标题；鱼鳍品牌包在所有 profile 中都会填充侧栏和 Hero。上游默认值或测试在未注入标题时不受影响。
 
 桌面 Electron 壳始终使用 SayUx 投影。上游后续新增到 `apps/desktop/src/locale.ts` 的语言项只要包含 `DeepSeek Harness`，无需逐项修改即可自动显示 SayUx。
 

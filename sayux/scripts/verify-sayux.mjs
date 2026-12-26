@@ -33,6 +33,7 @@ includes('DSH_HOME override stays available', homePaths, "DSH_HOME_ENV = 'DSH_HO
 const buildEnvironment = 'scripts/client-build-environment.ts'
 includes('official title is SayUx', buildEnvironment, "DSH_CLIENT_TITLE: 'SayUx'")
 includes('default build title is SayUx', buildEnvironment, "DSH_CLIENT_TITLE: inherited.DSH_CLIENT_TITLE ?? 'SayUx'")
+includes('local unsigned packaging profile keeps SayUx title', buildEnvironment, "DSH_CLIENT_BUILD_PROFILE: 'local',\n      DSH_CLIENT_TITLE: 'SayUx'")
 
 const brandCopy = 'packages/client/locale/src/brand-copy.ts'
 includes('product copy is projected to SayUx', brandCopy, "const SAYUX_PRODUCT_NAME = 'SayUx'")
