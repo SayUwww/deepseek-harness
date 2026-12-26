@@ -6,7 +6,7 @@ SayUx 是 DeepSeek Harness（DSH）的下游发行版。本目录记录与上游
 
 - **兼容标识不改名。** `@deepseek-ai/dsh-*` 包名、`package.json` 的 `dsh` 清单字段、`engines.dsh`、`DSH_HOME`、`DSH_AGENTS_HOME`、插件服务名、RPC 命名空间和 DeepSeek 模型提供方 ID 是插件协议的一部分，不能为了品牌替换而重命名。
 - **只投影显示文案。** 上游语言包保留原文；SayUx 构建在渲染时把产品名 `DeepSeek Harness` 投影为 `SayUx`，把中文标语 `探索未至之境` 投影为 `倾听感受思考`。`{name}` 等调用方参数不做替换，避免修改用户内容。
-- **模型能力与登录解耦。** 移除了原生 DeepSeek 账号登录的入口与发起能力；DeepSeek API Key 适配器、模型提供方和其它 DSH 插件仍保留。DeepSeek 作为模型提供方的名称不属于产品品牌，继续显示。
+- **不内置 DeepSeek 模型入口。** SayUx 默认组合不挂载 DeepSeek API Key 或账号计费模型提供方，也不预选默认模型。相关代码包和提供方 ID 仍保留在仓库中，供上游同步、显式 SDK 调用或第三方插件使用；用户可在模型设置中通过保留的通用提供方插件配置其它模型。
 - **默认目录改名，显式配置不变。** 新用户的默认数据根目录是 `~/.sayux`；显式 `DSH_HOME` 与 `dshHome` 配置仍具有最高优先级。工作区内的项目级 `.dsh/skills` 等约定保持不变，以免破坏上游与插件约定。
 - **小改动面。** 优先在现有扩展点和单一投影层实现；不删除上游功能包、不改变 Session 格式、不删除 DeepSeek 登录包的源码，以便上游同步和插件继续加载。
 
@@ -19,6 +19,7 @@ SayUx 是 DeepSeek Harness（DSH）的下游发行版。本目录记录与上游
 | 首页效果 | 不再注册上游 `conversation.hero.frame` 的鲸鱼背景动画；同时仍保留上游源码与单元测试 | `packages/client/ui-brand-official/src/client/index.ts` |
 | 中文标语 | `探索未至之境` → `倾听感受思考` | `packages/client/locale/src/brand-copy.ts`、`apps/desktop/src/brand-copy.ts` |
 | 原生账号登录 | 组合中关闭 `ui-settings-account`、`ui-account-notifications`、`llm-deepseek-account`、`deepseek-chat-import`；`deepseek-account` 的 `signInEnabled: false` 在服务层拒绝 `startSignIn`；桌面欢迎页只保留 API Key 配置 | `packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/cordis.patch.yml`、`packages/account/deepseek-account/src/index.ts`、`apps/desktop/src/welcome-*.ts`、`apps/desktop/src/client/WelcomePage.tsx` |
+| 内置模型 | 默认组合关闭 `llm-deepseek`（`deepseek-official`）与 `llm-deepseek-account`，模型设置页不再显示 DeepSeek API 内置卡片；`agent-default-model` 的 provider/model 为空，由用户添加模型后自行选择；关闭依赖 DeepSeek API 请求的 `session-log-deepseek`，通用设置中同步移除“帮助改进 DeepSeek 模型与产品”；保留 `llm-pi-ai` 等通用提供方能力与模型插件接口 | `packages/bundle/base/cordis.patch.yml`、`sayux/scripts/verify-sayux.mjs` |
 | 用户目录 | 默认 `~/.dsh` → `~/.sayux`；卸载器默认清理路径同步修改 | `packages/util/home-paths/src/index.ts`、`apps/desktop/installer/uninstall-data.h`、`packages/experimental/liveshare/src/host/share-host.ts` |
 | 自动检查 | 一条无依赖命令校验品牌图标、标题、标语、登录关闭、默认目录以及兼容标识 | `sayux/scripts/verify-sayux.mjs` |
 
@@ -41,7 +42,7 @@ Copy-Item -Recurse -LiteralPath "$HOME\.dsh" -Destination "$HOME\.sayux"
 
 ### 未改名的兼容面
 
-`@deepseek-ai/dsh-*`、`@deepseek-ai/cordis`、`dsh` 清单字段、`engines.dsh`、`DSH_HOME`、`DSH_AGENTS_HOME`、`x-deepseek-harness-*` 请求头、SDK 线协议名、DeepSeek API/模型提供方、工作区项目级 `.dsh` 目录均未改名。这样现有插件无需改 manifest、导入路径或配置键。原生 DeepSeek 账号登录未被卸载：相关包仍随工作区发布，上游默认行为仍是启用，SayUx 仅在自身组合与服务配置中关闭。
+`@deepseek-ai/dsh-*`、`@deepseek-ai/cordis`、`dsh` 清单字段、`engines.dsh`、`DSH_HOME`、`DSH_AGENTS_HOME`、`x-deepseek-harness-*` 请求头、SDK 线协议名、模型提供方 ID、工作区项目级 `.dsh` 目录均未改名。这样现有插件无需改 manifest、导入路径或配置键。原生 DeepSeek 登录和模型提供方包未被删除：相关包仍随工作区发布，上游默认行为仍是启用，SayUx 仅在自身组合与服务配置中关闭，第三方插件仍可按需重新启用或注册自己的提供方。
 
 ## 同步上游
 
@@ -74,7 +75,7 @@ node sayux/scripts/verify-sayux.mjs
 ### 冲突处理顺序
 
 1. **先接受上游逻辑改动。** 对 `packages/client/locale/src/client/index.ts`、`scripts/client-build-environment.ts`、`packages/account/deepseek-account/src/index.ts` 等文件，保留上游新增的参数、错误处理和测试，再把 SayUx 的小段钩子放回去：`brandCopy(...)` 调用、`DSH_CLIENT_TITLE: 'SayUx'` 与默认标题、`signInEnabled` 配置及 `startSignIn` 检查。
-2. **组合文件的开关要保留。** 在 `packages/bundle/base/cordis.patch.yml` 保留 `signInEnabled: false` 和 `llm-deepseek-account` 的 `disabled: true`；在 `packages/bundle/web-app/cordis.patch.yml` 保留 `ui-settings-account`、`ui-account-notifications` 与 `deepseek-chat-import` 的 `disabled: true`。如果上游改了这些行的 id 或插件名，按新名称关闭对应的原生账号入口，并更新验证脚本。
+2. **组合文件的开关要保留。** 在 `packages/bundle/base/cordis.patch.yml` 保留 `signInEnabled: false`、`llm-deepseek`、`llm-deepseek-account`、`session-log-deepseek` 的 `disabled: true`，以及 `agent-default-model` 的空 provider/model；在 `packages/bundle/web-app/cordis.patch.yml` 保留 `ui-settings-account`、`ui-account-notifications` 与 `deepseek-chat-import` 的 `disabled: true`。如果上游改了这些行的 id 或插件名，按新名称关闭对应的原生账号与模型入口，并更新验证脚本。
 3. **品牌包以 SayUx 展示为准。** `packages/client/ui-brand-official` 是上游用于替换品牌的扩展席位；保留 SayUx 的 `Brand.tsx`、`Brand.module.css`、`src/client/index.ts` 与对应测试，同时接受上游 `package.json` 的依赖、版本、导出和构建配置更新。不要重新注册鲸鱼背景层。
 4. **文案靠投影层吸收。** 如果上游新增产品名变体（例如不同大小写、新的中文标语键），只扩展 `brand-copy.ts` 的映射，不批量改上游语言包。若调用方参数中包含产品名，它必须保持为调用方原文。
 5. **资源冲突交给生成器。** 纯品牌二进制图标或 installer 图片冲突时保留当前分支版本，合并完成后运行 `render-brand-assets.mjs` 重新生成，再检查 `git diff`。`shark-fin-source.jpg` 是用户提供的参考原图；`shark-icon.svg` 是从它提炼的矢量源，生成器会把该矢量同步到客户端品牌包，并派生 favicon、桌面图标和安装器图片。`apps/desktop/renderer/assets/welcome-brand.svg` 与生成器输出均属于 SayUx 品牌资产，不应被上游旧图标覆盖。
@@ -88,4 +89,4 @@ node sayux/scripts/verify-sayux.mjs
 pnpm exec vitest run packages/client/locale/tests/brand-copy.client.spec.ts packages/client/ui-brand-official/tests/browser-plugin.client.spec.tsx packages/util/home-paths/tests/home-paths.spec.ts packages/account/deepseek-account/tests/account.spec.ts apps/desktop/tests/locale.spec.ts apps/desktop/tests/welcome-host.spec.ts apps/desktop/tests/welcome-renderer.client.spec.tsx scripts/client-build-environment.client.spec.ts scripts/dev-web.spec.ts
 ```
 
-上游修改 Web bundle 组合后，还应通过该仓库的真实 profile 测试或构建产物确认：设置中不再出现账号与余额/登录入口，DeepSeek API Key 模型仍可选择，第三方客户端插件仍可被 `web-app` 加载。
+上游修改 Web bundle 组合后，还应通过该仓库的真实 profile 测试或构建产物确认：设置中不再出现账号与余额/登录入口或内置 DeepSeek API 模型卡片，空模型列表仍能打开添加提供方入口，第三方客户端与模型插件仍可被 `web-app` 加载。

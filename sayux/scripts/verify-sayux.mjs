@@ -57,6 +57,9 @@ expect('hero mark is occupied by SayUx', brandEntry.includes("'conversation.hero
 
 includes('base disables native sign-in', 'packages/bundle/base/cordis.patch.yml', 'signInEnabled: false')
 includes('base disables account-billed model routes', 'packages/bundle/base/cordis.patch.yml', "- id: llm-deepseek-account\n      name: '@deepseek-ai/dsh-llm-deepseek-account'\n      disabled: true")
+includes('base disables the built-in DeepSeek API-key model', 'packages/bundle/base/cordis.patch.yml', "- id: llm-deepseek\n      name: '@deepseek-ai/dsh-llm-deepseek-api-key'\n      disabled: true")
+includes('base preselects no built-in model', 'packages/bundle/base/cordis.patch.yml', "- id: agent-default-model\n      name: '@deepseek-ai/dsh-agent-default-model'\n      config:\n        # SayUx does not preselect a built-in provider or model. Once the user\n        # adds a supported provider, the model picker saves the real selection.\n        provider: ''\n        model: ''")
+includes('DeepSeek-only session-log feedback upload is disabled', 'packages/bundle/base/cordis.patch.yml', "- id: session-log-deepseek\n      name: '@deepseek-ai/dsh-session-log-deepseek'\n      # This opt-in uploads logs alongside DeepSeek API requests. SayUx ships\n      # no built-in DeepSeek model, so the related General-settings control is\n      # not relevant and the provider stays dormant.\n      disabled: true")
 includes('web settings account entry is disabled', 'packages/bundle/web-app/cordis.patch.yml', "- id: ui-settings-account\n      name: '@deepseek-ai/dsh-client-ui-settings-account'\n      disabled: true")
 includes('web account notifications are disabled', 'packages/bundle/web-app/cordis.patch.yml', "- id: ui-account-notifications\n      name: '@deepseek-ai/dsh-client-ui-account-notifications'\n      disabled: true")
 includes('DeepSeek account chat import is disabled', 'packages/bundle/web-app/cordis.patch.yml', "- id: deepseek-chat-import\n      name: '@deepseek-ai/dsh-deepseek-chat-import'\n      disabled: true")
@@ -72,7 +75,8 @@ const compatibility = [
   ['root package name', 'package.json', '"name": "@deepseek-ai/dsh-root"'],
   ['plugin brand package name', 'packages/client/ui-brand-official/package.json', '"name": "@deepseek-ai/dsh-client-ui-brand-official"'],
   ['plugin manifest key', 'packages/util/package-manifest/src/types.ts', 'package.json.dsh'],
-  ['DeepSeek API-key adapter remains', 'packages/bundle/base/cordis.patch.yml', "@deepseek-ai/dsh-llm-deepseek-api-key"],
+  ['DeepSeek API-key adapter package remains available for explicit plugins', 'packages/bundle/base/cordis.patch.yml', "@deepseek-ai/dsh-llm-deepseek-api-key"],
+  ['third-party model provider plugin remains mounted', 'packages/bundle/base/cordis.patch.yml', "@deepseek-ai/dsh-llm-pi-ai"],
 ]
 for (const [label, path, needle] of compatibility) includes(label, path, needle)
 
