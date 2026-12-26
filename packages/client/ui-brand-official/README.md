@@ -1,5 +1,5 @@
 ---
-description: "SayUx sidebar and hero branding with the little-shark mark and wordmark."
+description: "SayUx sidebar and hero branding with the shark-fin mark and wordmark."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package gives the SayUx Web shell its little-shark icon and wordmark. It fills the sidebar, collapsed-rail, and blank-home hero brand seats on every client build profile. The package name and slot ids stay compatible with the upstream DSH plugin composition; only the displayed identity changes.
+This package gives the SayUx Web shell its blue-grey shark-fin icon and wordmark. The icon is rendered from `src/client/assets/sayux-mark.svg`, a vector trace of the supplied fin reference artwork with a pale grey-blue tile, blue-grey fill, dark outline, and wave. It fills the sidebar, collapsed-rail, and blank-home hero brand seats on every client build profile. The package name and slot ids stay compatible with the upstream DSH plugin composition; only the displayed identity changes.
 
 ## Use this package
 

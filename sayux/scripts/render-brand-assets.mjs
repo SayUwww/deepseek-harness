@@ -33,7 +33,14 @@ async function lockup(relativePath, width, height, dark) {
   await sharp(Buffer.from(mark)).composite([{ input: icon, left: Math.round((width - iconSize) / 2), top: Math.round(height * 0.08) }]).png().toFile(output)
 }
 
-for (const path of ['apps/web/public/favicon.svg', 'apps/web/public/favicon-dark.svg', 'apps/desktop/resources/icon.svg', 'apps/desktop/resources/icon-macos.svg', 'apps/desktop/resources/icon-windows.svg']) {
+for (const path of [
+  'apps/web/public/favicon.svg',
+  'apps/web/public/favicon-dark.svg',
+  'apps/desktop/resources/icon.svg',
+  'apps/desktop/resources/icon-macos.svg',
+  'apps/desktop/resources/icon-windows.svg',
+  'packages/client/ui-brand-official/src/client/assets/sayux-mark.svg',
+]) {
   writeFileSync(join(root, path), source)
 }
 

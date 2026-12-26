@@ -83,16 +83,19 @@ describe('SayUx browser-brand plugin', () => {
     expect(subject.slots.entries('conversation.hero.frame')).toHaveLength(0)
   })
 
-  it('renders the SayUx wordmark and a square little-shark mark at both requested sizes', () => {
+  it('renders the SayUx wordmark and a square shark-fin mark at both requested sizes', () => {
     const name = render(<OfficialBrandName />)
     expect(name.container.textContent).toBe('SayUx')
     name.unmount()
 
     const mark = render(<OfficialBrandMark size={34} />)
-    expect(mark.container.querySelector('svg')?.getAttribute('width')).toBe('34')
-    expect(mark.container.querySelector('svg')?.getAttribute('height')).toBe('34')
-    expect(mark.container.querySelector('svg')?.getAttribute('viewBox')).toBe('20 20 472 472')
+    const image = mark.container.querySelector('img')
+    expect(image?.getAttribute('width')).toBe('34')
+    expect(image?.getAttribute('height')).toBe('34')
+    expect(image?.getAttribute('src')).toContain('sayux-mark.svg')
+    expect(image?.getAttribute('alt')).toBe('')
+    expect(image?.getAttribute('aria-hidden')).toBe('true')
     mark.rerender(<OfficialBrandMark size={24} />)
-    expect(mark.container.querySelector('svg')?.getAttribute('width')).toBe('24')
+    expect(mark.container.querySelector('img')?.getAttribute('width')).toBe('24')
   })
 })

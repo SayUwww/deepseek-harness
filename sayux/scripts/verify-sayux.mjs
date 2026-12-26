@@ -44,9 +44,13 @@ includes('desktop product name is SayUx', desktopCopy, "DESKTOP_PRODUCT_NAME = '
 includes('desktop native sign-in is off', desktopCopy, 'DESKTOP_ACCOUNT_SIGN_IN_ENABLED = false')
 
 const brand = 'packages/client/ui-brand-official/src/client/Brand.tsx'
-includes('brand mark is the SayUx shark', brand, 'M92 271C110 214 185 177 276 180')
+includes('brand mark uses the shark-fin source', brand, "from './assets/sayux-mark.svg'")
 includes('brand wordmark says SayUx', brand, 'aria-hidden="true">SayUx</span>')
 includes('wordmark uses the brand font', 'packages/client/ui-brand-official/src/client/Brand.module.css', '--dsw-font-family-brand')
+const clientMark = 'packages/client/ui-brand-official/src/client/assets/sayux-mark.svg'
+includes('client mark uses the supplied fin fill', clientMark, 'fill="#8EAEC3"')
+includes('client mark uses the supplied outline', clientMark, 'stroke="#32505F"')
+includes('client mark uses the supplied pale tile', clientMark, 'fill="#E6EBEE"')
 const brandEntry = source('packages/client/ui-brand-official/src/client/index.ts')
 expect('official whale frame is not registered', !brandEntry.includes('PixelWhale') && !brandEntry.includes("'conversation.hero.frame'"))
 expect('hero mark is occupied by SayUx', brandEntry.includes("'conversation.hero.brand.mark'"))
@@ -95,6 +99,8 @@ const sourceIcon = source('sayux/branding/shark-icon.svg')
 expect('shark SVG declares SayUx', sourceIcon.includes('<title id="title">SayUx</title>'))
 expect('shark SVG is used by favicons', source('apps/web/public/favicon.svg') === sourceIcon)
 expect('desktop SVG icon uses shark source', source('apps/desktop/resources/icon.svg') === sourceIcon)
+expect('client mark uses shark source', source(clientMark) === sourceIcon)
+expect('supplied fin reference image is archived', existsSync(join(root, 'sayux/branding/shark-fin-source.jpg')))
 
 if (failures.length > 0) {
   console.error(`SayUx verification failed (${failures.length}):`)
