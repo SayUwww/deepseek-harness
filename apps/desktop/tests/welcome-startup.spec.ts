@@ -1,6 +1,12 @@
 vi.mock('../src/web-document.ts', () => ({
   serveWebDocument: vi.fn(), forwardWebRequest: vi.fn(), removeLegacyHostCookies: async () => {},
 }))
+// Keep the upstream welcome-window flows covered while this fork's product
+// default disables that credential step.
+vi.mock('../src/brand-copy.ts', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/brand-copy.ts')>(),
+  DESKTOP_CREDENTIAL_WELCOME_ENABLED: true,
+}))
 /** Welcome startup uses the Host before transitioning to the workspace. */
 
 import { afterEach, expect, it, vi } from 'vitest'

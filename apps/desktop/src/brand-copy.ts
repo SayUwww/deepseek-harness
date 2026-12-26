@@ -7,6 +7,12 @@ export const DESKTOP_PRODUCT_NAME = 'SayUx'
 export const DESKTOP_ACCOUNT_SIGN_IN_ENABLED = false
 
 /**
+ * SayUx has no built-in DeepSeek credential to collect before the workspace
+ * opens. Users configure generic model providers inside Settings instead.
+ */
+export const DESKTOP_CREDENTIAL_WELCOME_ENABLED = false
+
+/**
  * Replace only product-brand phrases; provider names and technical DSH identifiers stay intact.
  * @param text - localized shell copy.
  * @returns copy addressed to the SayUx product.

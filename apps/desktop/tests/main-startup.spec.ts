@@ -24,6 +24,12 @@ type InvokeEvent = { sender?: unknown; senderFrame: { url: string } }
 type InvokeHandler = (event: InvokeEvent, ...args: unknown[]) => unknown
 
 const fileDrag = vi.hoisted(() => ({ dispose: vi.fn<() => Promise<void>>(), install: vi.fn() }))
+// Upstream credential-welcome flows remain covered here; the SayUx default is
+// asserted by the packaged-runtime launch and the brand-copy tests.
+vi.mock('../src/brand-copy.ts', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/brand-copy.ts')>(),
+  DESKTOP_CREDENTIAL_WELCOME_ENABLED: true,
+}))
 vi.mock('../src/file-drag.ts', () => ({ installDesktopFileDrag: () => { fileDrag.install(); return fileDrag.dispose } }))
 
 const sharedTextures = vi.hoisted(() => ({ reset: vi.fn(async () => {}) }))

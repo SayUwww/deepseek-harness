@@ -1,13 +1,17 @@
 import { SHIPPED_LOCALE_IDS } from '../../../scripts/shipped-locales.ts'
 import { describe, expect, it } from 'vitest'
 import { en, formatDesktopMessage, resolveDesktopLocale, resolveDesktopStartupLocale, ja, zh, es, fr, de, ru, pt } from '../src/locale.ts'
-import { desktopBrandCopy } from '../src/brand-copy.ts'
+import { DESKTOP_ACCOUNT_SIGN_IN_ENABLED, DESKTOP_CREDENTIAL_WELCOME_ENABLED, desktopBrandCopy } from '../src/brand-copy.ts'
 
 function branded<Messages extends Record<string, string>>(messages: Messages): Messages {
   return Object.fromEntries(Object.entries(messages).map(([key, value]) => [key, desktopBrandCopy(value)])) as Messages
 }
 
 describe('desktop locale dictionaries', () => {
+  it('ships SayUx without DeepSeek sign-in or credential-welcome steps', () => {
+    expect(DESKTOP_ACCOUNT_SIGN_IN_ENABLED).toBe(false)
+    expect(DESKTOP_CREDENTIAL_WELCOME_ENABLED).toBe(false)
+  })
   it('uses the same concise Chinese configuration error in the toast and details', () => {
     for (const message of [zh.updateConfigurationRead, zh.updateConfigurationFormat, zh.updateConfigurationChannel]) {
       expect(message).toBe('配置文件异常，更新已暂停')

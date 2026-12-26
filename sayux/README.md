@@ -18,10 +18,22 @@ SayUx 是 DeepSeek Harness（DSH）的下游发行版。本目录记录与上游
 | 品牌图标 | Web favicon/PWA 图标、桌面应用/托盘图标、安装器/卸载器图形与欢迎页字标均使用 SayUx 的蓝灰**鲨鱼鳍**；侧栏、折叠栏和首页 Hero 使用鱼鳍标记与 SayUx 字标。图形依据 `sayux/branding/shark-fin-source.jpg` 参考图矢量化，保留其浅灰蓝底、蓝灰鳍面、深蓝描边与水波 | `sayux/branding/shark-icon.svg`、`sayux/branding/shark-fin-source.jpg`、`apps/web/public/*`、`apps/desktop/resources/*`、`apps/desktop/installer/assets/*`、`packages/client/ui-brand-official/src/client/*` |
 | 首页效果 | 不再注册上游 `conversation.hero.frame` 的鲸鱼背景动画；同时仍保留上游源码与单元测试 | `packages/client/ui-brand-official/src/client/index.ts` |
 | 中文标语 | `探索未至之境` → `倾听感受思考` | `packages/client/locale/src/brand-copy.ts`、`apps/desktop/src/brand-copy.ts` |
-| 原生账号登录 | 组合中关闭 `ui-settings-account`、`ui-account-notifications`、`llm-deepseek-account`、`deepseek-chat-import`；`deepseek-account` 的 `signInEnabled: false` 在服务层拒绝 `startSignIn`；桌面欢迎页只保留 API Key 配置 | `packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/cordis.patch.yml`、`packages/account/deepseek-account/src/index.ts`、`apps/desktop/src/welcome-*.ts`、`apps/desktop/src/client/WelcomePage.tsx` |
+| 原生账号登录 | 组合中关闭 `ui-settings-account`、`ui-account-notifications`、`llm-deepseek-account`、`deepseek-chat-import`；`deepseek-account` 的 `signInEnabled: false` 在服务层拒绝 `startSignIn`；新机器首次启动不再弹出 DeepSeek API Key 欢迎页，直接进入工作区，在“设置 → 模型 → 添加模型提供商”中配置第三方模型 | `packages/bundle/base/cordis.patch.yml`、`packages/bundle/web-app/cordis.patch.yml`、`packages/account/deepseek-account/src/index.ts`、`apps/desktop/src/brand-copy.ts`、`apps/desktop/src/main.ts`、`apps/desktop/src/welcome-*.ts`、`apps/desktop/src/client/WelcomePage.tsx` |
 | 内置模型 | 默认组合关闭 `llm-deepseek`（`deepseek-official`）与 `llm-deepseek-account`，模型设置页不再显示 DeepSeek API 内置卡片；`agent-default-model` 的 provider/model 为空，由用户添加模型后自行选择；关闭依赖 DeepSeek API 请求的 `session-log-deepseek`，通用设置中同步移除“帮助改进 DeepSeek 模型与产品”；保留 `llm-pi-ai` 等通用提供方能力与模型插件接口 | `packages/bundle/base/cordis.patch.yml`、`sayux/scripts/verify-sayux.mjs` |
 | 用户目录 | 默认 `~/.dsh` → `~/.sayux`；卸载器默认清理路径同步修改 | `packages/util/home-paths/src/index.ts`、`apps/desktop/installer/uninstall-data.h`、`packages/experimental/liveshare/src/host/share-host.ts` |
 | 自动检查 | 一条无依赖命令校验品牌图标、标题、标语、登录关闭、默认目录以及兼容标识 | `sayux/scripts/verify-sayux.mjs` |
+
+### Windows 本地安装包
+
+在 Windows x64 构建机上安装仓库文档列出的打包工具后，执行：
+
+```powershell
+pnpm run package:desktop:win:x64:unsigned
+```
+
+该命令执行完整构建、原生 helper 编译、Electron/Node/Python 运行时准备、NSIS 封装和打包后运行时冒烟检查。产物位于 `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/`。它使用本地、被 Git 忽略的 `apps/desktop/.env.windows`：SayUx 本地配置使用 `com.sayux.desktop`；未签名构建不发布自动更新，策略服务域名为满足预检的占位配置。正式分发时请改用真实策略服务并按发布文档签名。
+
+安装包为当前用户安装，应用身份为 `SayUx` / `sayux-desktop`，Electron 用户数据位于 `%APPDATA%\SayUx`，不会与已安装的 DeepSeek Harness 共用或抢占其 Electron 用户数据。应用运行时数据仍由 `DSH_HOME` 决定，默认是 `~/.sayux`。
 
 ### 品牌投影的启用条件
 
@@ -90,3 +102,5 @@ pnpm exec vitest run packages/client/locale/tests/brand-copy.client.spec.ts pack
 ```
 
 上游修改 Web bundle 组合后，还应通过该仓库的真实 profile 测试或构建产物确认：设置中不再出现账号与余额/登录入口或内置 DeepSeek API 模型卡片，空模型列表仍能打开添加提供方入口，第三方客户端与模型插件仍可被 `web-app` 加载。
+
+Windows 安装包需额外在实际安装后确认：未配置凭据时直接进入工作区且不弹出 DeepSeek API Key 欢迎页；模型设置页提供“添加模型提供商”；卸载后移除 `%APPDATA%\SayUx`、卸载注册项、快捷方式和 `dsh` 协议登记，同时不删除旧 DeepSeek Harness 的数据目录。
