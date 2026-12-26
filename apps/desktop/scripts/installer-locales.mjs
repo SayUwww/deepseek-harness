@@ -1,6 +1,7 @@
 /** Per-language JSON resources shared by NSIS packaging, native UI tests and the i18n check. */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { DESKTOP_PRODUCT_NAME } from './desktop-build-paths.mjs'
 
 const defaultDirectory = fileURLToPath(new URL('../installer/locales/', import.meta.url))
 
@@ -27,7 +28,7 @@ export function readInstallerLocales(directory = defaultDirectory) {
       for (const [key, text] of Object.entries(value)) {
         if (typeof text !== 'string' || text.trim() === '') throw new Error(`${name}: ${key} must be nonempty text`)
         if (/[\u200b\ufeff]/u.test(text)) throw new Error(`${name}: ${key} contains an invisible locale character`)
-        result[key] = text
+        result[key] = text.replaceAll('DeepSeek Harness', DESKTOP_PRODUCT_NAME)
       }
       return result
     }

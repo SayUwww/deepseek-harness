@@ -4,6 +4,12 @@ import { isAbsolute, join, resolve } from 'node:path'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const BUILD_ROOT = join(APP_ROOT, '.desktop-build')
+/** Display name of the packaged SayUx desktop application. */
+export const DESKTOP_PRODUCT_NAME = 'SayUx'
+/** Executable basename used by Linux packages. */
+export const DESKTOP_LINUX_EXECUTABLE_NAME = 'sayux'
+/** Release artifact basename used by the desktop publisher. */
+export const DESKTOP_ARTIFACT_NAME = 'sayux-${version}-${os}-${arch}'
 const TARGETS = /** @type {const} */ ({
   'linux-x64': { platform: 'linux', arch: 'x64' },
   'mac-arm64': { platform: 'darwin', arch: 'arm64' },
@@ -109,10 +115,10 @@ export function unpackedDesktopPaths(artifacts, target) {
   const directory = join(artifacts, directories[target])
   if (!target.startsWith('mac-')) {
     const windows = target.startsWith('win-')
-    return { executable: join(directory, windows ? 'DeepSeek Harness.exe' : 'deepseek-harness'), resources: join(directory, 'resources') }
+    return { executable: join(directory, windows ? `${DESKTOP_PRODUCT_NAME}.exe` : DESKTOP_LINUX_EXECUTABLE_NAME), resources: join(directory, 'resources') }
   }
-  const root = join(directory, 'DeepSeek Harness.app', 'Contents')
-  return { executable: join(root, 'MacOS', 'DeepSeek Harness'), resources: join(root, 'Resources') }
+  const root = join(directory, `${DESKTOP_PRODUCT_NAME}.app`, 'Contents')
+  return { executable: join(root, 'MacOS', DESKTOP_PRODUCT_NAME), resources: join(root, 'Resources') }
 }
 
 /**

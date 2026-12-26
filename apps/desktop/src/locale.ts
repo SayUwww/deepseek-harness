@@ -1,4 +1,5 @@
 /** Typed shell copy for every shipped language owned by the Electron shell. */
+import { desktopBrandCopy } from './brand-copy.ts'
 
 export const en = {
   cliCommandMenu: 'Manage dsh Command…',
@@ -1795,6 +1796,16 @@ export const pt = {
 
 const dictionaries = { en, zh, ja, es, fr, de, ru, pt }
 
+type DesktopLanguage = keyof typeof dictionaries
+
+/** Upstream dictionaries projected to SayUx copy for the native shell. */
+const brandedDictionaries = Object.fromEntries(
+  Object.entries(dictionaries).map(([id, messages]) => [
+    id,
+    Object.fromEntries(Object.entries(messages).map(([key, value]) => [key, desktopBrandCopy(value)])),
+  ]),
+) as Record<DesktopLanguage, DesktopMessages>
+
 /** Locale payload exposed to the Desktop-owned renderer. */
 export interface DesktopLocale {
   readonly id: 'en' | 'zh-CN' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt'
@@ -1806,9 +1817,9 @@ export function resolveDesktopLocale(locale: string): DesktopLocale {
   const primary = locale.toLowerCase().split('-')[0]
   if (primary !== undefined && Object.hasOwn(dictionaries, primary)) {
     const id = primary as keyof typeof dictionaries
-    return { id: id === 'zh' ? 'zh-CN' : id, messages: dictionaries[id] }
+    return { id: id === 'zh' ? 'zh-CN' : id, messages: brandedDictionaries[id] }
   }
-  return { id: 'en', messages: en }
+  return { id: 'en', messages: brandedDictionaries.en }
 }
 
 /**

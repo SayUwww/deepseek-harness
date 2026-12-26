@@ -11,9 +11,14 @@ import { WELCOME_IPC, type WelcomeOperations } from './welcome-api.ts'
  * Resolve the fixed-size welcome window's native material and controls.
  * @param platform - operating system hosting Electron.
  * @param locale - shell-owned localized copy.
+ * @param signInEnabled - whether the welcome renderer may start DeepSeek account sign-in.
  * @returns sandboxed window options with a locale-only preload.
  */
-export function welcomeWindowOptions(platform: NodeJS.Platform, locale: DesktopLocale): BrowserWindowConstructorOptions {
+export function welcomeWindowOptions(
+  platform: NodeJS.Platform,
+  locale: DesktopLocale,
+  signInEnabled = true,
+): BrowserWindowConstructorOptions {
   return {
     width: 600,
     height: 700,
@@ -39,7 +44,7 @@ export function welcomeWindowOptions(platform: NodeJS.Platform, locale: DesktopL
     } as const : {}),
     webPreferences: {
       preload: fileURLToPath(new URL('./preload-welcome.cjs', import.meta.url)),
-      additionalArguments: [`--dsh-welcome-locale=${locale.id}`],
+      additionalArguments: [`--dsh-welcome-locale=${locale.id}`, ...(signInEnabled ? [] : ['--dsh-welcome-sign-in=disabled'])],
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
@@ -55,10 +60,15 @@ let disposeActiveHandlers: (() => void) | undefined
  * Replaces IPC ownership immediately; the caller closes the previous native window.
  * @param locale - shell-owned localized copy.
  * @param operations - credential write and this-launch-only skip actions.
+ * @param signInEnabled - whether native DeepSeek account sign-in is available in this deployment.
  * @returns the visible window; a failed load destroys it before rejecting.
  */
-export async function openWelcomeWindow(locale: DesktopLocale, operations: WelcomeOperations): Promise<BrowserWindow> {
-  const options = welcomeWindowOptions(process.platform, locale)
+export async function openWelcomeWindow(
+  locale: DesktopLocale,
+  operations: WelcomeOperations,
+  signInEnabled = true,
+): Promise<BrowserWindow> {
+  const options = welcomeWindowOptions(process.platform, locale, signInEnabled)
   const window = new BrowserWindow(options)
   disposeActiveHandlers?.()
   let active = true
@@ -103,7 +113,11 @@ export async function openWelcomeWindow(locale: DesktopLocale, operations: Welco
     assertSender(event)
     await operations.skip()
   })
-  ipcMain.handle(WELCOME_IPC.start, async (event) => { assertSender(event); return operations.startSignIn() })
+  ipcMain.handle(WELCOME_IPC.start, async (event) => {
+    assertSender(event)
+    if (!signInEnabled) throw new Error('desktop welcome: DeepSeek account sign-in is disabled')
+    return operations.startSignIn()
+  })
   ipcMain.handle(WELCOME_IPC.cancel, async (event, id: unknown) => {
     assertSender(event)
     if (typeof id !== 'string') throw new Error('desktop welcome: invalid attempt')

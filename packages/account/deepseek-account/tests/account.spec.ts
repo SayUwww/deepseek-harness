@@ -189,9 +189,9 @@ async function fixture(
     normalWallets: (value: unknown) => { normalWallets = value },
     dispose: () => provider.dispose(), exchanged, release,
     /** Replace the account service as a settings reload does; the stored grant and the other services stay. */
-    remount: async () => {
+    remount: async (overrides: Record<string, unknown> = {}) => {
       await provider.dispose()
-      provider = ctx.plugin(DeepSeekAccount, accountConfig)
+      provider = ctx.plugin(DeepSeekAccount, { ...accountConfig, ...overrides })
       await provider
       return ctx.deepseekAccount
     },
@@ -1902,4 +1902,13 @@ it('reads credential-free device identity without minting a device', async () =>
   await storeAccount(f)
   await f.account.getProfile(clientMetadata())
   expect(await f.account.getDeviceIdentity()).toEqual({ deviceId, userId: 'test-user', osVersion: expect.any(String) as string })
+})
+
+it('rejects new sign-ins when the deployment disables DeepSeek account login', async () => {
+  const f = await fixture()
+  const account = await f.remount({ signInEnabled: false })
+  await expect(account.startSignIn(clientMetadata(), f.callbackOrigin, 'web'))
+    .rejects.toThrow('deepseek-account: sign-in is disabled in this deployment')
+  expect(f.count()).toBe(0)
+  expect(await account.getState()).toMatchObject({ status: 'signed-out', attempt: null })
 })

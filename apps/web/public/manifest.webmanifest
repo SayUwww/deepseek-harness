@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "SayUx",
+  "short_name": "SayUx",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

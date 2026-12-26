@@ -53,6 +53,11 @@ export interface Config {
   inferenceOrigin?: string
   /** Allow HTTP only on loopback for the development Mock. */
   allowLoopbackHttp?: boolean
+  /**
+   * Allow new DeepSeek account sign-ins. SayUx compositions set this to false;
+   * existing credential state remains readable and removable.
+   */
+  signInEnabled?: boolean
   /** Map authorization and completion pages to platformOrigin for private development proxies. */
   rewriteBrowserOrigin?: boolean
   /** Host-only headers for Platform and notification APIs; account authorization cannot be overridden. */
@@ -80,6 +85,7 @@ const Config = Schema.object({
   embeddedPageDist: Schema.string().default(''),
   inferenceOrigin: Schema.string().default('https://api.deepseek.com'),
   allowLoopbackHttp: Schema.boolean().default(false),
+  signInEnabled: Schema.boolean().default(true),
   rewriteBrowserOrigin: Schema.boolean().default(false),
   requestHeaders: Schema.dict(Schema.string().role('secret')).default({}),
   accountRequestHeaders: Schema.dict(Schema.string().role('secret')).default({}),
@@ -115,6 +121,7 @@ export class DeepSeekAccount extends TypertRemoteService {
   private readonly inferenceOrigin: string
   private readonly rewriteBrowserOrigin: boolean
   private readonly allowLoopbackHttp: boolean
+  private readonly signInEnabled: boolean
   private readonly platform: 'darwin' | 'win32' | 'linux' | null
   private readonly requestHeaders: Record<string, string>
   private readonly accountRequestHeaders: Record<string, string>
@@ -146,6 +153,7 @@ export class DeepSeekAccount extends TypertRemoteService {
     this.origin = platformOrigin(resolved.platformOrigin, resolved.allowLoopbackHttp, 'platformOrigin')
     this.harnessOrigin = platformOrigin(resolved.harnessOrigin, resolved.allowLoopbackHttp, 'harnessOrigin')
     this.allowLoopbackHttp = resolved.allowLoopbackHttp
+    this.signInEnabled = resolved.signInEnabled
     const inference = new URL(resolved.inferenceOrigin)
     if (!['http:', 'https:'].includes(inference.protocol) || inference.username || inference.password
       || inference.pathname !== '/' || inference.search || inference.hash) {
@@ -553,6 +561,7 @@ export class DeepSeekAccount extends TypertRemoteService {
    */
   @Remote
   async startSignIn(client: AccountClientMetadata, callbackOrigin: string, loginSource: 'web' | 'desktop'): Promise<AccountView> {
+    if (!this.signInEnabled) throw new Error('deepseek-account: sign-in is disabled in this deployment')
     if (this.removing !== undefined) await this.removing
     const origin = loginOrigin(callbackOrigin)
     if (this.closed) throw new PlatformAuthError('protocol')

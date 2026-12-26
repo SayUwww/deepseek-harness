@@ -12,6 +12,7 @@ if (locale === undefined) throw new Error('desktop welcome: missing window local
 if (process.platform === 'linux') installLinuxCaption(locale)
 const api: WelcomeApi = {
   ...resolveDesktopLocale(locale),
+  signInEnabled: !process.argv.includes('--dsh-welcome-sign-in=disabled'),
   analytics: async (eventName, attributes) => {
     if (await api.analyticsEnabled()) await ipcRenderer.invoke(WELCOME_IPC.analytics, eventName, attributes)
   },

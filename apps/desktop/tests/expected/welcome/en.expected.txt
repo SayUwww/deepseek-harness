@@ -1,6 +1,6 @@
-DeepSeek Harness
-DeepSeek Harness
-Welcome to DeepSeek Harness
+SayUx
+SayUx
+Welcome to SayUx
 Build potential. Explore intelligence.
 Sign in
 Add API Key

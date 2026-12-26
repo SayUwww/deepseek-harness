@@ -4,6 +4,30 @@ import type { ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/typ
 import { randomUUID } from 'node:crypto'
 import { desktopAccountBackend, type DesktopAccountBackend } from './account-backend.ts'
 
+/** Deployment switches for the native first-run flow. */
+export interface DesktopWelcomeOptions {
+  /** Whether the welcome renderer and native backend may start DeepSeek account sign-in. */
+  readonly signInEnabled?: boolean
+}
+
+const SIGNED_OUT: Awaited<ReturnType<DesktopAccountBackend['state']>> = {
+  status: 'signed-out',
+  links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' },
+  attempt: null,
+}
+
+/** Account facade used when the deployment removes native DeepSeek sign-in. */
+const disabledAccount: DesktopAccountBackend = {
+  state: () => Promise.resolve(SIGNED_OUT),
+  start: () => Promise.reject(new Error('desktop welcome: DeepSeek account sign-in is disabled')),
+  cancel: () => Promise.resolve(SIGNED_OUT),
+  signOut: () => Promise.resolve(SIGNED_OUT),
+  watch: (listener) => {
+    listener(SIGNED_OUT)
+    return () => {}
+  },
+}
+
 /** Metadata needed before the native entry or workspace becomes visible. */
 export interface WelcomeState {
   readonly loggedIn: boolean
@@ -41,12 +65,14 @@ function record(value: unknown): value is Record<string, unknown> {
  * @param hostUrl - URL of the running Desktop Host; only its origin is used.
  * @param cookie - Desktop-private authentication header for this owned Host.
  * @param send - HTTP client for Host requests.
+ * @param options - deployment switches; sign-in defaults to enabled for upstream builds.
  * @returns metadata reads and write-only credential operations over standard RPC.
  */
 export function connectDesktopWelcome(
   hostUrl: string,
   cookie: string,
   send: (input: string, init?: RequestInit) => Promise<Response> = fetch,
+  options: DesktopWelcomeOptions = {},
 ): DesktopWelcomeBackend {
   const origin = new URL(hostUrl).origin
   const invoke = async (
@@ -68,7 +94,7 @@ export function connectDesktopWelcome(
     }
     return envelope.result.value
   }
-  const account = desktopAccountBackend(origin, invoke, cookie)
+  const account = options.signInEnabled === false ? disabledAccount : desktopAccountBackend(origin, invoke, cookie)
   const settingsAndReference = async () => {
     const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
     if (!record(settings) || !Array.isArray(settings.namespaces)) throw new Error('desktop welcome: missing settings namespaces')

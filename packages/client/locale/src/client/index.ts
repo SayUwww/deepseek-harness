@@ -14,6 +14,7 @@ import {
 // (client bundle purity gate).
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { parseLocaleBootstrap, type LocaleBootstrap, type LocaleBridge } from './bootstrap.ts'
+import { brandCopy } from '../brand-copy.ts'
 // Type-only: pulls the SlotRegistry service merge (ctx.slots).
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import {
@@ -213,11 +214,12 @@ export class LocaleRuntime {
    * @returns the first available translation, including an empty string.
    */
   resolveText(text: LocalizedText): string {
-    if (typeof text === 'string') return text
-    return this.fallbackChain(this.snapshot.active).reduceRight(
+    if (typeof text === 'string') return brandCopy(text)
+    const resolved = this.fallbackChain(this.snapshot.active).reduceRight(
       (resolved, locale) => text[localeKey(locale)] ?? resolved,
       text.en,
     )
+    return brandCopy(resolved)
   }
 
   /**
@@ -472,8 +474,9 @@ export class LocaleRuntime {
     const template = this.lookup(ns, key, chain)
       ?? (ns !== COMMON_NS ? this.lookup(COMMON_NS, key, chain) : undefined)
       ?? key
-    if (!params) return template
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    const display = brandCopy(template)
+    if (!params) return display
+    return display.replace(/\{(\w+)\}/g, (match, name: string) =>
       name in params ? String(params[name]) : match)
   }
 
