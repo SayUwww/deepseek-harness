@@ -98,7 +98,7 @@ node sayux/scripts/verify-sayux.mjs
 
 ```powershell
 node sayux/scripts/verify-sayux.mjs
-pnpm exec vitest run packages/client/locale/tests/brand-copy.client.spec.ts packages/client/ui-brand-official/tests/browser-plugin.client.spec.tsx packages/util/home-paths/tests/home-paths.spec.ts packages/account/deepseek-account/tests/account.spec.ts apps/desktop/tests/locale.spec.ts apps/desktop/tests/welcome-host.spec.ts apps/desktop/tests/welcome-renderer.client.spec.tsx scripts/client-build-environment.client.spec.ts scripts/dev-web.spec.ts
+pnpm exec vitest run packages/client/locale/tests/brand-copy.client.spec.ts packages/client/ui-brand-official/tests/browser-plugin.client.spec.tsx packages/util/home-paths/tests/home-paths.spec.ts packages/account/deepseek-account/tests/account.spec.ts apps/desktop/tests/locale.spec.ts apps/desktop/tests/welcome-host.spec.ts apps/desktop/tests/welcome-renderer.client.spec.tsx scripts/client-build-environment.host.spec.ts scripts/dev-web.spec.ts
 ```
 
 上游修改 Web bundle 组合后，还应通过该仓库的真实 profile 测试或构建产物确认：设置中不再出现账号与余额/登录入口或内置 DeepSeek API 模型卡片，空模型列表仍能打开添加提供方入口，第三方客户端与模型插件仍可被 `web-app` 加载。
